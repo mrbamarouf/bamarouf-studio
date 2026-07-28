@@ -9,6 +9,10 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import {
+  contactSelectorCopy,
+  type OpenContactSelector,
+} from "./contact-selector";
 import type { Language } from "./content";
 import {
   mobileContent,
@@ -107,6 +111,7 @@ function MobileMenu({
   activeScene,
   onClose,
   onGoToScene,
+  onOpenContactSelector,
 }: {
   open: boolean;
   language: Language;
@@ -114,8 +119,10 @@ function MobileMenu({
   activeScene: string;
   onClose: () => void;
   onGoToScene: (scene: string) => void;
+  onOpenContactSelector: OpenContactSelector;
 }) {
   const t = mobileContent[language];
+  const contact = contactSelectorCopy[language];
   const menuRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const routes = [
@@ -131,6 +138,12 @@ function MobileMenu({
   const selectScene = (scene: string) => {
     onClose();
     window.setTimeout(() => onGoToScene(scene), 180);
+  };
+
+  const openSelector = () => {
+    const menuButton = document.querySelector<HTMLElement>(".m-menu-button");
+    onClose();
+    onOpenContactSelector(menuButton);
   };
 
   useEffect(() => {
@@ -220,6 +233,13 @@ function MobileMenu({
           </button>
         ))}
       </nav>
+
+      <div className="m-menu-contact">
+        <button type="button" onClick={openSelector}>
+          {contact.entry.primary}
+        </button>
+        <small>{contact.entry.microcopy}</small>
+      </div>
 
       <div className="m-menu-follow" aria-label="Follow BAMAROUF STUDIO">
         <span>
@@ -481,14 +501,17 @@ function MobileFooterScene({
   active,
   onReturn,
   onEnter,
+  onOpenContactSelector,
 }: {
   language: Language;
   setLanguage: SetLanguage;
   active: boolean;
   onReturn: () => void;
   onEnter: EnterMobileDestination;
+  onOpenContactSelector: OpenContactSelector;
 }) {
   const t = mobileContent[language];
+  const contact = contactSelectorCopy[language];
 
   return (
     <footer id="mobile-footer" className="m-scene m-footer" data-active={active || undefined}>
@@ -521,6 +544,12 @@ function MobileFooterScene({
         ))}
       </nav>
       <SocialLinks className="m-footer-socials" />
+      <div className="m-footer-contact">
+        <p>{contact.entry.clarity}</p>
+        <button type="button" onClick={(event) => onOpenContactSelector(event.currentTarget)}>
+          {contact.entry.primary}
+        </button>
+      </div>
       <div className="m-footer-controls">
         <button type="button" onClick={() => setLanguage(language === "en" ? "ar" : "en")}>
           {language === "en" ? "العربية" : "ENGLISH"}
@@ -538,10 +567,12 @@ export function MobileExperience({
   language,
   setLanguage,
   introActive,
+  onOpenContactSelector,
 }: {
   language: Language;
   setLanguage: SetLanguage;
   introActive: boolean;
+  onOpenContactSelector: OpenContactSelector;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeScene, setActiveScene] = useState<string>(MOBILE_SCENES[0]);
@@ -615,6 +646,7 @@ export function MobileExperience({
           activeScene={activeScene}
           onClose={() => setMenuOpen(false)}
           onGoToScene={goToScene}
+          onOpenContactSelector={onOpenContactSelector}
         />
 
         <main className="m-scene-rail" ref={railRef}>
@@ -654,6 +686,7 @@ export function MobileExperience({
             setLanguage={setLanguage}
             active={activeScene === "mobile-footer"}
             onEnter={enterDestination}
+            onOpenContactSelector={onOpenContactSelector}
             onReturn={() => goToScene("mobile-gate")}
           />
         </main>

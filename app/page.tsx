@@ -9,6 +9,11 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
+import {
+  ContactSelector,
+  contactSelectorCopy,
+  type OpenContactSelector,
+} from "./contact-selector";
 import { content, destinations, type Language } from "./content";
 import { MobileExperience } from "./mobile-experience";
 import { OfficialIntro } from "./official-intro";
@@ -33,8 +38,17 @@ function Arrow({ rtl = false }: { rtl?: boolean }) {
   return <span className="arrow" aria-hidden="true">{rtl ? "←" : "→"}</span>;
 }
 
-function Header({ language, setLanguage }: { language: Language; setLanguage: (language: Language) => void }) {
+function Header({
+  language,
+  setLanguage,
+  onOpenContactSelector,
+}: {
+  language: Language;
+  setLanguage: (language: Language) => void;
+  onOpenContactSelector: OpenContactSelector;
+}) {
   const t = content[language];
+  const contact = contactSelectorCopy[language];
   return (
     <header className="site-header">
       <a className="header-mark" href="#home" aria-label={t.nav.home}>
@@ -56,10 +70,20 @@ function Header({ language, setLanguage }: { language: Language; setLanguage: (l
         <a href="#philosophy">{t.nav.philosophy}</a>
       </nav>
 
-      <div className="language-switch" aria-label={t.languageLabel}>
-        <button type="button" aria-pressed={language === "ar"} onClick={() => setLanguage("ar")}>AR</button>
-        <span aria-hidden="true" />
-        <button type="button" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button>
+      <div className="header-actions">
+        <button
+          aria-label={contact.entry.aria}
+          className="studio-header-contact"
+          onClick={(event) => onOpenContactSelector(event.currentTarget)}
+          type="button"
+        >
+          {contact.entry.primary}
+        </button>
+        <div className="language-switch" aria-label={t.languageLabel}>
+          <button type="button" aria-pressed={language === "ar"} onClick={() => setLanguage("ar")}>AR</button>
+          <span aria-hidden="true" />
+          <button type="button" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button>
+        </div>
       </div>
     </header>
   );
@@ -296,8 +320,17 @@ function PrinciplesScene({ language }: { language: Language }) {
   );
 }
 
-function FinalDestination({ language, onEnter }: { language: Language; onEnter: EnterDestination }) {
+function FinalDestination({
+  language,
+  onEnter,
+  onOpenContactSelector,
+}: {
+  language: Language;
+  onEnter: EnterDestination;
+  onOpenContactSelector: OpenContactSelector;
+}) {
   const t = content[language];
+  const contact = contactSelectorCopy[language];
   return (
     <section className="final-scene cinematic-scene">
       <Image className="scene-image" src={scenes.final} alt={t.visuals.final} fill sizes="100vw" />
@@ -306,6 +339,25 @@ function FinalDestination({ language, onEnter }: { language: Language; onEnter: 
         <div className="final-statement">
           <h2>{t.final.title}</h2>
           {t.final.copy.map((line) => <p key={line}>{line}</p>)}
+          <div className="studio-contact-block" aria-label={contact.entry.aria}>
+            <p className="studio-contact-note">{contact.entry.clarity}</p>
+            <button
+              className="studio-contact-primary"
+              onClick={(event) => onOpenContactSelector(event.currentTarget)}
+              type="button"
+            >
+              {contact.entry.primary}
+            </button>
+            <p className="studio-contact-microcopy">{contact.entry.microcopy}</p>
+            <div className="studio-contact-inline-actions">
+              <button onClick={(event) => onOpenContactSelector(event.currentTarget)} type="button">
+                {contact.actions.whatsapp}
+              </button>
+              <button onClick={(event) => onOpenContactSelector(event.currentTarget)} type="button">
+                {contact.actions.email}
+              </button>
+            </div>
+          </div>
         </div>
         <nav className="destination-list" aria-label={t.final.title}>
           {destinations.map((destination, index) => (
@@ -333,12 +385,15 @@ function Footer({
   language,
   setLanguage,
   onEnter,
+  onOpenContactSelector,
 }: {
   language: Language;
   setLanguage: (language: Language) => void;
   onEnter: EnterDestination;
+  onOpenContactSelector: OpenContactSelector;
 }) {
   const t = content[language];
+  const contact = contactSelectorCopy[language];
   return (
     <footer className="site-footer section-shell">
       <div className="footer-brand">
@@ -361,6 +416,24 @@ function Footer({
       </nav>
       <div className="footer-closing">
         <p>{t.footer.closing}</p>
+        <div className="footer-contact-panel">
+          <p>{contact.entry.clarity}</p>
+          <div className="footer-contact-actions">
+            <button
+              className="footer-contact-primary"
+              onClick={(event) => onOpenContactSelector(event.currentTarget)}
+              type="button"
+            >
+              {contact.entry.primary}
+            </button>
+            <button onClick={(event) => onOpenContactSelector(event.currentTarget)} type="button">
+              {contact.actions.whatsapp}
+            </button>
+            <button onClick={(event) => onOpenContactSelector(event.currentTarget)} type="button">
+              {contact.actions.email}
+            </button>
+          </div>
+        </div>
         <div className="footer-meta">
           <span>© {new Date().getFullYear()} BAMAROUF STUDIO</span>
           <SocialLinks className="footer-socials" />
@@ -377,6 +450,8 @@ export default function Home() {
   const [language, setLanguageState] = useState<Language>("en");
   const [introVisible, setIntroVisible] = useState(true);
   const [entering, setEntering] = useState<string | null>(null);
+  const [contactSelectorOpen, setContactSelectorOpen] = useState(false);
+  const [contactRestoreFocusTarget, setContactRestoreFocusTarget] = useState<HTMLElement | null>(null);
   const navigationTimer = useRef<number | null>(null);
   const enteringRef = useRef(false);
 
@@ -457,6 +532,15 @@ export default function Home() {
     document.body.classList.remove("official-intro-open");
   }, []);
 
+  const openContactSelector = useCallback<OpenContactSelector>((returnFocusTarget) => {
+    setContactRestoreFocusTarget(returnFocusTarget ?? null);
+    setContactSelectorOpen(true);
+  }, []);
+
+  const closeContactSelector = useCallback(() => {
+    setContactSelectorOpen(false);
+  }, []);
+
   const enterDestination: EnterDestination = (event, destination) => {
     event.preventDefault();
     if (enteringRef.current) return;
@@ -483,20 +567,40 @@ export default function Home() {
         data-entering={entering ?? undefined}
         inert={introVisible}
       >
-        <Header language={language} setLanguage={setLanguage} />
+        <Header
+          language={language}
+          setLanguage={setLanguage}
+          onOpenContactSelector={openContactSelector}
+        />
         <main>
           <Hero language={language} onEnter={enterDestination} />
           <HouseScene language={language} />
           <WorldsSection language={language} onEnter={enterDestination} />
           <PrinciplesScene language={language} />
-          <FinalDestination language={language} onEnter={enterDestination} />
+          <FinalDestination
+            language={language}
+            onEnter={enterDestination}
+            onOpenContactSelector={openContactSelector}
+          />
         </main>
-        <Footer language={language} setLanguage={setLanguage} onEnter={enterDestination} />
+        <Footer
+          language={language}
+          setLanguage={setLanguage}
+          onEnter={enterDestination}
+          onOpenContactSelector={openContactSelector}
+        />
       </div>
       <MobileExperience
         language={language}
         setLanguage={setLanguage}
         introActive={introVisible}
+        onOpenContactSelector={openContactSelector}
+      />
+      <ContactSelector
+        language={language}
+        onClose={closeContactSelector}
+        open={contactSelectorOpen}
+        restoreFocusTarget={contactRestoreFocusTarget}
       />
     </>
   );
