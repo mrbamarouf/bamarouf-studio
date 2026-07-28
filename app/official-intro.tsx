@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./official-intro.module.css";
 
 const APPROVED_INTRO_LOGO = "/brand/logo-intro-approved.svg";
+const SKIP_EXIT_MS = 260;
+const REDUCED_SKIP_EXIT_MS = 80;
 
 function ArchitecturalIdentity() {
   return (
@@ -46,34 +48,72 @@ function ArchitecturalIdentity() {
 export function OfficialIntro({
   active,
   label,
+  skipLabel,
   onComplete,
 }: {
   active: boolean;
   label: string;
+  skipLabel: string;
   onComplete: () => void;
 }) {
+  const [skipping, setSkipping] = useState(false);
+  const completeCalledRef = useRef(false);
+  const introTimerRef = useRef<number | null>(null);
+  const skipTimerRef = useRef<number | null>(null);
+
+  const finishIntro = useCallback(() => {
+    if (completeCalledRef.current) return;
+    completeCalledRef.current = true;
+    onComplete();
+  }, [onComplete]);
+
+  const skipIntro = useCallback(() => {
+    if (!active || skipping || completeCalledRef.current) return;
+
+    if (introTimerRef.current) {
+      window.clearTimeout(introTimerRef.current);
+      introTimerRef.current = null;
+    }
+
+    setSkipping(true);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    skipTimerRef.current = window.setTimeout(
+      finishIntro,
+      reducedMotion ? REDUCED_SKIP_EXIT_MS : SKIP_EXIT_MS,
+    );
+  }, [active, finishIntro, skipping]);
+
   useEffect(() => {
     if (!active) return;
 
+    completeCalledRef.current = false;
     document.body.classList.add("official-intro-open");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = window.setTimeout(onComplete, reducedMotion ? 1200 : 7800);
+    introTimerRef.current = window.setTimeout(finishIntro, reducedMotion ? 1200 : 7800);
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onComplete();
+      if (event.key === "Escape") finishIntro();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.clearTimeout(timer);
+      if (introTimerRef.current) window.clearTimeout(introTimerRef.current);
+      if (skipTimerRef.current) window.clearTimeout(skipTimerRef.current);
+      introTimerRef.current = null;
+      skipTimerRef.current = null;
       window.removeEventListener("keydown", handleKeyDown);
       document.body.classList.remove("official-intro-open");
     };
-  }, [active, onComplete]);
+  }, [active, finishIntro]);
 
   if (!active) return null;
 
   return (
-    <div className={styles.intro} role="dialog" aria-modal="true" aria-label={label}>
+    <div
+      className={`${styles.intro} ${skipping ? styles.introSkipping : ""}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+    >
       <div className={styles.scene} aria-hidden="true">
         <div className={styles.camera}>
           <Image
@@ -105,6 +145,14 @@ export function OfficialIntro({
         <div className={styles.vignette} />
       </div>
       <div className={styles.black} aria-hidden="true" />
+      <button
+        aria-label={skipLabel}
+        className={styles.skipButton}
+        onClick={skipIntro}
+        type="button"
+      >
+        {skipLabel}
+      </button>
     </div>
   );
 }

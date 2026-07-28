@@ -559,6 +559,7 @@ export default function Home() {
       <OfficialIntro
         active={introVisible}
         label={content[language].intro.label}
+        skipLabel={language === "ar" ? "تخطي المقدمة" : "Skip Intro"}
         onComplete={finishIntro}
       />
       <div

@@ -12,6 +12,10 @@
   animation: introExit 7.8s linear both;
 }
 
+.introSkipping {
+  animation: skipIntroExit 260ms ease both;
+}
+
 .scene,
 .camera,
 .architecture,
@@ -237,6 +241,56 @@
   animation: blackRecedes 7.8s linear both;
 }
 
+.skipButton {
+  position: absolute;
+  right: calc(28px + env(safe-area-inset-right));
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  z-index: 12;
+  min-height: 40px;
+  padding: 0 17px;
+  border: 1px solid rgba(238, 217, 187, 0.34);
+  border-radius: 999px;
+  background: rgba(3, 3, 3, 0.42);
+  color: rgba(247, 241, 232, 0.78);
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 240ms ease,
+    background-color 240ms ease,
+    color 240ms ease,
+    transform 240ms ease;
+}
+
+.skipButton:hover,
+.skipButton:focus-visible {
+  border-color: rgba(238, 217, 187, 0.56);
+  background: rgba(3, 3, 3, 0.58);
+  color: rgba(247, 241, 232, 0.95);
+  transform: translateY(-1px);
+}
+
+.skipButton:focus-visible {
+  outline: 1px solid rgba(238, 217, 187, 0.72);
+  outline-offset: 4px;
+}
+
+:global([dir="rtl"]) .skipButton {
+  font-family: var(--font-arabic);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.introSkipping .skipButton {
+  pointer-events: none;
+}
+
 @keyframes blackRecedes {
   0%, 8% { opacity: 1; }
   19%, 100% { opacity: 0; }
@@ -322,6 +376,11 @@
   100% { opacity: 0; }
 }
 
+@keyframes skipIntroExit {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
 @media (max-width: 767px) {
   .architecture {
     object-position: 50% center;
@@ -337,6 +396,15 @@
 
   .floorReflection {
     width: 42svh;
+  }
+
+  .skipButton {
+    right: calc(18px + env(safe-area-inset-right));
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    min-width: 48px;
+    min-height: 48px;
+    padding-inline: 18px;
+    font-size: 0.64rem;
   }
 }
 
@@ -355,6 +423,14 @@
 @media (prefers-reduced-motion: reduce) {
   .intro {
     animation: reducedExit 1.2s linear both;
+  }
+
+  .introSkipping {
+    animation: skipIntroExit 80ms linear both;
+  }
+
+  .skipButton {
+    transition: none;
   }
 
   .scene,
