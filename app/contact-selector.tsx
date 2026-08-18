@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useId, useRef } from "react";
 import type { Language } from "./content";
 
@@ -15,11 +16,17 @@ export const contactSelectorCopy = {
     },
     modal: {
       eyebrow: "BAMAROUF STUDIO",
-      heading: "Who would you like to contact?",
+      heading: "Choose the specialist you need.",
       supporting:
-        "BAMAROUF STUDIO is the shared lobby for three independent specialists. Choose the world that best matches what you need.",
+        "BAMAROUF STUDIO brings together three independent specialists. Choose the world that best matches what you need.",
       close: "Close",
       closeAria: "Close contact selector",
+    },
+    studio: {
+      name: "BAMAROUF STUDIO",
+      supporting: "General inquiries, partnerships & studio contact.",
+      helper: "Not sure who to contact? Reach BAMAROUF STUDIO directly.",
+      closing: "THREE WORLDS. ONE VISION.",
     },
     actions: {
       whatsapp: "WhatsApp",
@@ -36,11 +43,17 @@ export const contactSelectorCopy = {
     },
     modal: {
       eyebrow: "بامعروف استديو",
-      heading: "مع من ترغب في التواصل؟",
+      heading: "اختر المتخصص المناسب لاحتياجك",
       supporting:
-        "بامعروف استديو هو المدخل المشترك لثلاثة متخصصين مستقلين. اختر العالم الأنسب لاحتياجك.",
+        "يجمع بامعروف استديو ثلاثة متخصصين مستقلين. اختر العالم الذي يناسب احتياجك بشكل أفضل.",
       close: "إغلاق",
       closeAria: "إغلاق اختيار جهة التواصل",
+    },
+    studio: {
+      name: "بامعروف استديو",
+      supporting: "للاستفسارات العامة، الشراكات والتواصل مع الاستديو.",
+      helper: "غير متأكد من الشخص المناسب؟ تواصل مباشرة مع بامعروف استديو.",
+      closing: "ثلاثة عوالم. رؤية واحدة.",
     },
     actions: {
       whatsapp: "واتساب",
@@ -50,7 +63,7 @@ export const contactSelectorCopy = {
   },
 } as const;
 
-const contactOptions = [
+const specialists = [
   {
     id: "tarik",
     phone: "966503938398",
@@ -111,21 +124,11 @@ const contactOptions = [
         "مرحبًا خالد، وصلت إليك عن طريق بامعروف استديو وأرغب في مناقشة مشروع ذكاء اصطناعي أو أتمتة أو أنظمة.",
     },
   },
-  {
-    id: "studio",
-    phone: "966573511132",
-    en: {
-      name: "BAMAROUF STUDIO General Inquiries",
-      specialty: "Studio Contact",
-      description: "General inquiries for BAMAROUF STUDIO.",
-    },
-    ar: {
-      name: "بامعروف استديو للاستفسارات العامة",
-      specialty: "تواصل عام",
-      description: "للاستفسارات العامة الخاصة ببامعروف استديو.",
-    },
-  },
 ] as const;
+
+const studioContact = {
+  phone: "966573511132",
+} as const;
 
 const focusableSelector = [
   "a[href]",
@@ -247,13 +250,8 @@ export function ContactSelector({
         </div>
 
         <div className="contact-selector-cards">
-          {contactOptions.map((option) => {
+          {specialists.map((option) => {
             const localized = option[language];
-            const email = "email" in option ? option.email : null;
-            const website = "website" in option ? option.website : null;
-            const whatsappMessage = "whatsappMessage" in localized
-              ? localized.whatsappMessage
-              : undefined;
 
             return (
               <article
@@ -267,39 +265,64 @@ export function ContactSelector({
                   <p>{localized.description}</p>
                 </div>
 
-                <div className="contact-card-actions" data-actions={email ? "multiple" : "single"}>
+                <div className="contact-card-actions">
                   <a
                     aria-label={`${t.actions.whatsapp}: ${localized.name}`}
                     className="contact-card-action contact-card-action-primary"
-                    href={whatsappHref(option.phone, whatsappMessage)}
+                    href={whatsappHref(option.phone, localized.whatsappMessage)}
                     rel="noopener noreferrer"
                     target="_blank"
                   >
                     {t.actions.whatsapp}
                   </a>
-                  {email ? (
-                    <a
-                      aria-label={`${t.actions.email}: ${localized.name}`}
-                      className="contact-card-action"
-                      href={`mailto:${email}`}
-                    >
-                      {t.actions.email}
-                    </a>
-                  ) : null}
+                  <a
+                    aria-label={`${t.actions.email}: ${localized.name}`}
+                    className="contact-card-action"
+                    href={`mailto:${option.email}`}
+                  >
+                    {t.actions.email}
+                  </a>
                 </div>
 
-                {website ? (
-                  <a
-                    aria-label={`${t.actions.website}: ${localized.name}`}
-                    className="contact-card-website"
-                    href={website}
-                  >
-                    {t.actions.website}
-                  </a>
-                ) : null}
+                <a
+                  aria-label={`${t.actions.website}: ${localized.name}`}
+                  className="contact-card-website"
+                  href={option.website}
+                >
+                  {t.actions.website}
+                </a>
               </article>
             );
           })}
+        </div>
+
+        <div className="contact-studio-bar">
+          <div aria-hidden="true" className="contact-studio-mark">
+            <Image
+              alt=""
+              height={72}
+              src="/brand/logo-header-mark.png"
+              width={56}
+            />
+          </div>
+          <div className="contact-studio-copy">
+            <strong>{t.studio.name}</strong>
+            <p>{t.studio.supporting}</p>
+          </div>
+          <a
+            aria-label={`${t.actions.whatsapp}: ${t.studio.name}`}
+            className="contact-studio-action"
+            href={whatsappHref(studioContact.phone)}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {t.actions.whatsapp}
+          </a>
+        </div>
+
+        <div className="contact-selector-helper">
+          <p>{t.studio.helper}</p>
+          <span>{t.studio.closing}</span>
         </div>
       </section>
     </div>
