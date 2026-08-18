@@ -1594,7 +1594,7 @@ a:hover .arrow {
 
 .contact-selector-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: stretch;
   gap: 14px;
   margin-top: clamp(26px, 3vw, 38px);
@@ -1660,6 +1660,10 @@ a:hover .arrow {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
   margin-top: 26px;
+}
+
+.contact-card-actions[data-actions="single"] {
+  grid-template-columns: 1fr;
 }
 
 .contact-card-action {
@@ -1791,9 +1795,9 @@ a:hover .arrow {
   }
 
   .contact-card[data-specialist="khaled"] {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: min(100%, 560px);
+    grid-column: auto;
+    justify-self: stretch;
+    width: auto;
   }
 }
 

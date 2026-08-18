@@ -50,10 +50,10 @@ export const contactSelectorCopy = {
   },
 } as const;
 
-const specialists = [
+const contactOptions = [
   {
     id: "tarik",
-    phone: "966573511132",
+    phone: "966503938398",
     email: "tarikbamarouf@gmail.com",
     website: "https://tarikbamarouf.com",
     en: {
@@ -111,6 +111,20 @@ const specialists = [
         "مرحبًا خالد، وصلت إليك عن طريق بامعروف استديو وأرغب في مناقشة مشروع ذكاء اصطناعي أو أتمتة أو أنظمة.",
     },
   },
+  {
+    id: "studio",
+    phone: "966573511132",
+    en: {
+      name: "BAMAROUF STUDIO General Inquiries",
+      specialty: "Studio Contact",
+      description: "General inquiries for BAMAROUF STUDIO.",
+    },
+    ar: {
+      name: "بامعروف استديو للاستفسارات العامة",
+      specialty: "تواصل عام",
+      description: "للاستفسارات العامة الخاصة ببامعروف استديو.",
+    },
+  },
 ] as const;
 
 const focusableSelector = [
@@ -122,7 +136,8 @@ const focusableSelector = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
-function whatsappHref(phone: string, message: string) {
+function whatsappHref(phone: string, message?: string) {
+  if (!message) return `https://wa.me/${phone}`;
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
@@ -232,14 +247,19 @@ export function ContactSelector({
         </div>
 
         <div className="contact-selector-cards">
-          {specialists.map((specialist) => {
-            const localized = specialist[language];
+          {contactOptions.map((option) => {
+            const localized = option[language];
+            const email = "email" in option ? option.email : null;
+            const website = "website" in option ? option.website : null;
+            const whatsappMessage = "whatsappMessage" in localized
+              ? localized.whatsappMessage
+              : undefined;
 
             return (
               <article
                 className="contact-card"
-                data-specialist={specialist.id}
-                key={specialist.id}
+                data-specialist={option.id}
+                key={option.id}
               >
                 <div className="contact-card-copy">
                   <h3>{localized.name}</h3>
@@ -247,32 +267,36 @@ export function ContactSelector({
                   <p>{localized.description}</p>
                 </div>
 
-                <div className="contact-card-actions">
+                <div className="contact-card-actions" data-actions={email ? "multiple" : "single"}>
                   <a
                     aria-label={`${t.actions.whatsapp}: ${localized.name}`}
                     className="contact-card-action contact-card-action-primary"
-                    href={whatsappHref(specialist.phone, localized.whatsappMessage)}
+                    href={whatsappHref(option.phone, whatsappMessage)}
                     rel="noopener noreferrer"
                     target="_blank"
                   >
                     {t.actions.whatsapp}
                   </a>
-                  <a
-                    aria-label={`${t.actions.email}: ${localized.name}`}
-                    className="contact-card-action"
-                    href={`mailto:${specialist.email}`}
-                  >
-                    {t.actions.email}
-                  </a>
+                  {email ? (
+                    <a
+                      aria-label={`${t.actions.email}: ${localized.name}`}
+                      className="contact-card-action"
+                      href={`mailto:${email}`}
+                    >
+                      {t.actions.email}
+                    </a>
+                  ) : null}
                 </div>
 
-                <a
-                  aria-label={`${t.actions.website}: ${localized.name}`}
-                  className="contact-card-website"
-                  href={specialist.website}
-                >
-                  {t.actions.website}
-                </a>
+                {website ? (
+                  <a
+                    aria-label={`${t.actions.website}: ${localized.name}`}
+                    className="contact-card-website"
+                    href={website}
+                  >
+                    {t.actions.website}
+                  </a>
+                ) : null}
               </article>
             );
           })}
