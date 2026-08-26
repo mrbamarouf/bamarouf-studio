@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useId, useRef } from "react";
 import type { Language } from "./content";
 
@@ -22,12 +21,6 @@ export const contactSelectorCopy = {
       close: "Close",
       closeAria: "Close contact selector",
     },
-    studio: {
-      name: "BAMAROUF STUDIO",
-      supporting: "General inquiries, partnerships & studio contact.",
-      helper: "Not sure who to contact? Reach BAMAROUF STUDIO directly.",
-      closing: "THREE WORLDS. ONE VISION.",
-    },
     actions: {
       whatsapp: "WhatsApp",
       email: "Email",
@@ -48,12 +41,6 @@ export const contactSelectorCopy = {
         "يجمع بامعروف استديو ثلاثة متخصصين مستقلين. اختر العالم الذي يناسب احتياجك بشكل أفضل.",
       close: "إغلاق",
       closeAria: "إغلاق اختيار جهة التواصل",
-    },
-    studio: {
-      name: "بامعروف استديو",
-      supporting: "للاستفسارات العامة، الشراكات والتواصل مع الاستديو.",
-      helper: "غير متأكد من الشخص المناسب؟ تواصل مباشرة مع بامعروف استديو.",
-      closing: "ثلاثة عوالم. رؤية واحدة.",
     },
     actions: {
       whatsapp: "واتساب",
@@ -125,10 +112,6 @@ const specialists = [
     },
   },
 ] as const;
-
-const studioContact = {
-  phone: "966573511132",
-} as const;
 
 const focusableSelector = [
   "a[href]",
@@ -296,34 +279,6 @@ export function ContactSelector({
           })}
         </div>
 
-        <div className="contact-studio-bar">
-          <div aria-hidden="true" className="contact-studio-mark">
-            <Image
-              alt=""
-              height={72}
-              src="/brand/logo-header-mark.png"
-              width={56}
-            />
-          </div>
-          <div className="contact-studio-copy">
-            <strong>{t.studio.name}</strong>
-            <p>{t.studio.supporting}</p>
-          </div>
-          <a
-            aria-label={`${t.actions.whatsapp}: ${t.studio.name}`}
-            className="contact-studio-action"
-            href={whatsappHref(studioContact.phone)}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {t.actions.whatsapp}
-          </a>
-        </div>
-
-        <div className="contact-selector-helper">
-          <p>{t.studio.helper}</p>
-          <span>{t.studio.closing}</span>
-        </div>
       </section>
     </div>
   );
