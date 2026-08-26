@@ -28,7 +28,7 @@
 }
 
 .video {
-  --intro-video-ratio: 1;
+  --intro-video-ratio: 1.7777777778;
 
   width: 100vw;
   height: auto;
