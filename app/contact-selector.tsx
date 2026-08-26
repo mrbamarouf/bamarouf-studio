@@ -54,7 +54,7 @@ const specialists = [
   {
     id: "tarik",
     phone: "966503938398",
-    email: "tarikbamarouf@gmail.com",
+    email: "hello.tarikbamarouf@gmail.com",
     website: "https://tarikbamarouf.com",
     en: {
       name: "Tarik Bamarouf",
