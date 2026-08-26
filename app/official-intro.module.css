@@ -18,6 +18,9 @@
 .scene {
   position: absolute;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -26,10 +29,11 @@
 
 .video {
   width: 100vw;
-  height: 100svh;
+  height: 100vh;
+  height: 100dvh;
   display: block;
-  object-fit: contain;
-  object-position: center;
+  object-fit: cover;
+  object-position: center center;
   background: #000;
   pointer-events: none;
   user-select: none;
