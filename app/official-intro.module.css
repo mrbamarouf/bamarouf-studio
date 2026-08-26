@@ -28,11 +28,17 @@
 }
 
 .video {
+  --intro-video-ratio: 1;
+
   width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  height: auto;
+  max-width: calc(100vh * var(--intro-video-ratio));
+  max-width: calc(100dvh * var(--intro-video-ratio));
+  max-height: 100vh;
+  max-height: 100dvh;
+  aspect-ratio: var(--intro-video-ratio) / 1;
   display: block;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center center;
   background: #000;
   pointer-events: none;
@@ -95,6 +101,16 @@
 }
 
 @media (max-width: 767px) {
+  .video {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: auto;
+    object-fit: cover;
+  }
+
   .skipButton {
     right: calc(18px + env(safe-area-inset-right));
     bottom: calc(18px + env(safe-area-inset-bottom));

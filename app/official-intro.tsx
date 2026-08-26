@@ -63,7 +63,13 @@ export function OfficialIntro({
 
     const video = videoRef.current;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!video || reducedMotion || !Number.isFinite(video.duration)) return;
+    if (!video) return;
+
+    if (video.videoWidth > 0 && video.videoHeight > 0) {
+      video.style.setProperty("--intro-video-ratio", String(video.videoWidth / video.videoHeight));
+    }
+
+    if (reducedMotion || !Number.isFinite(video.duration)) return;
 
     if (introTimerRef.current) window.clearTimeout(introTimerRef.current);
     introTimerRef.current = window.setTimeout(
